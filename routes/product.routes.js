@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const pool = require('../db');
 const auth = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const { upload, uploadToCloudinary } = require('../middleware/upload');
 const slugify = require('slugify');
 
 router.get('/', async (req, res) => {
@@ -61,7 +61,10 @@ router.post('/', auth, upload.array('images', 5), async (req, res) => {
     const { name, description, short_description, price, discount_price, category, subcategory,
             stock, sku, tags, is_featured, meta_title, meta_description, meta_keywords } = req.body;
     const slug = slugify(name, { lower: true, strict: true });
-    const images = req.files?.length ? req.files.map(f => f.path) : [];
+    const images = req.files?.length
+      ? await Promise.all(req.files.map(f =>
+          uploadToCloudinary(f.buffer, 'madhavdevinecreation/products')))
+      : [];
     const tagsArr = tags ? tags.split(',').map(t => t.trim()) : [];
     const { rows } = await pool.query(
       `INSERT INTO products (name, slug, description, short_description, price, discount_price,
@@ -87,7 +90,10 @@ router.put('/:id', auth, upload.array('images', 5), async (req, res) => {
     const { name, description, short_description, price, discount_price, category, subcategory,
             stock, sku, tags, is_featured, meta_title, meta_description, meta_keywords } = req.body;
     const slug = name ? slugify(name, { lower: true, strict: true }) : p.slug;
-    const images = req.files?.length ? req.files.map(f => f.path) : p.images;
+    const images = req.files?.length
+      ? await Promise.all(req.files.map(f =>
+          uploadToCloudinary(f.buffer, 'madhavdevinecreation/products')))
+      : p.images;
     const tagsArr = tags ? tags.split(',').map(t => t.trim()) : p.tags;
     const { rows } = await pool.query(
       `UPDATE products SET name=$1, slug=$2, description=$3, short_description=$4, price=$5,

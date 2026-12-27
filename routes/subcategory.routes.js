@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const pool = require('../db');
 const auth = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const { upload, uploadToCloudinary } = require('../middleware/upload');
 const slugify = require('slugify');
 
 router.get('/', async (req, res) => {
@@ -37,7 +37,9 @@ router.post('/', auth, upload.single('image'), async (req, res) => {
   try {
     const { name, category, description, meta_title, meta_description, sort_order } = req.body;
     const slug = slugify(name, { lower: true, strict: true });
-    const image = req.file ? req.file.path : null;
+    const image = req.file
+      ? await uploadToCloudinary(req.file.buffer, 'madhavdevinecreation/subcategories')
+      : null;
     const { rows } = await pool.query(
       `INSERT INTO subcategories (name, slug, category_id, description, image, sort_order, meta_title, meta_description)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
@@ -56,7 +58,9 @@ router.put('/:id', auth, upload.single('image'), async (req, res) => {
     if (!existing.rows.length) return res.status(404).json({ message: 'Not found' });
     const ex = existing.rows[0];
     const slug = name ? slugify(name, { lower: true, strict: true }) : ex.slug;
-    const image = req.file ? req.file.path : ex.image;
+    const image = req.file
+      ? await uploadToCloudinary(req.file.buffer, 'madhavdevinecreation/subcategories')
+      : ex.image;
     const { rows } = await pool.query(
       `UPDATE subcategories SET name=$1, slug=$2, category_id=$3, description=$4, image=$5,
        sort_order=$6, meta_title=$7, meta_description=$8, updated_at=NOW() WHERE id=$9 RETURNING *`,

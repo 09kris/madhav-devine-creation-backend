@@ -5,17 +5,32 @@ const isCloudflareWorker =
   navigator !== null &&
   navigator.userAgent === 'Cloudflare-Workers';
 
+if (isCloudflareWorker) {
+  module.exports = {
+    async query(text, values) {
+      const pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: true
+      });
+      try {
+        return await pool.query(text, values);
+      } finally {
+        await pool.end();
+      }
+    }
+  };
+  return;
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: isCloudflareWorker ? true : { rejectUnauthorized: false }
+  ssl: { rejectUnauthorized: false }
 });
 
-if (!isCloudflareWorker) {
-  pool.connect((err, client, release) => {
-    if (err) { console.error('DB connection error:', err.message); return; }
-    release();
-    console.log('PostgreSQL connected via Supabase');
-  });
-}
+pool.connect((err, client, release) => {
+  if (err) { console.error('DB connection error:', err.message); return; }
+  release();
+  console.log('PostgreSQL connected via Supabase');
+});
 
 module.exports = pool;

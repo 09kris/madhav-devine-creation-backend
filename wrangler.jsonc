@@ -1,9 +1,15 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "madhav-devine-creation-backend",
-  "main": "src/worker.js",
-  "compatibility_date": "2025-10-01",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ]
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "madhav-devine-creation-backend",
+	"main": "src/worker.js",
+	"compatibility_date": "2025-10-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "5d1e475ab1d24a248fae73e075eb8d91"
+		}
+	]
 }

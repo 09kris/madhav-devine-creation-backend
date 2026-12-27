@@ -9,10 +9,23 @@ if (typeof process !== 'undefined' && process.versions) {
   });
 }
 
-const { default: app } = await import('../server.js');
+const httpHandler = httpServerHandler({ port: 3000 });
+let appPromise;
 
-app.listen(3000);
+async function ensureApp() {
+  if (!appPromise) {
+    appPromise = import('../server.js').then(({ default: app }) => {
+      app.listen(3000);
+      return app;
+    });
+  }
+  return appPromise;
+}
 
-export default httpServerHandler({
-  port: 3000
-});
+export default {
+  async fetch(request, env, ctx) {
+    process.env.DATABASE_URL = env.HYPERDRIVE.connectionString;
+    await ensureApp();
+    return httpHandler.fetch(request, env, ctx);
+  }
+};

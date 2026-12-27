@@ -49,6 +49,7 @@ app.use(rateLimit({
   store: new WorkerSafeMemoryStore()
 }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/categories', require('./routes/category.routes'));
 app.use('/api/subcategories', require('./routes/subcategory.routes'));

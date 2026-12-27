@@ -57,6 +57,11 @@ app.use('/api/orders', require('./routes/order.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/seo', require('./routes/seo.routes'));
 
+app.get('/', (req, res) => res.json({
+  status: 'ok',
+  service: 'MadhavDevineCreation Backend',
+  health: '/api/health'
+}));
 app.get('/api/health', (req, res) => res.json({ status: 'ok', shop: 'MadhavDevineCreation' }));
 
 // Initialize DB connection

@@ -21,8 +21,13 @@ app.use('/api/seo', require('./routes/seo.routes'));
 app.get('/api/health', (req, res) => res.json({ status: 'ok', shop: 'MadhavDevineCreation' }));
 
 // Initialize DB connection
-const pool = require('./db');
+require('./db');
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
-});
+module.exports = app;
+
+if (require.main === module) {
+  const port = process.env.PORT || 3000;
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}

@@ -1,5 +1,15 @@
 import { httpServerHandler } from 'cloudflare:node';
-import app from '../server.js';
+
+// iconv-lite uses process.versions.node to enable Node streams. Workers does
+// not support that stream-loading path, so disable it before Express imports.
+if (typeof process !== 'undefined' && process.versions) {
+  Object.defineProperty(process.versions, 'node', {
+    value: undefined,
+    configurable: true
+  });
+}
+
+const { default: app } = await import('../server.js');
 
 app.listen(3000);
 

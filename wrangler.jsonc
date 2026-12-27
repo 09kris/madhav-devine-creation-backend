@@ -2,7 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "madhav-devine-creation-backend",
   "main": "src/worker.js",
-  "compatibility_date": "2026-12-27",
+  "compatibility_date": "2025-10-01",
   "compatibility_flags": [
     "nodejs_compat"
   ]

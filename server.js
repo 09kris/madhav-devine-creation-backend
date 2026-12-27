@@ -6,9 +6,48 @@ const rateLimit = require('express-rate-limit');
 
 const app = express();
 
+class WorkerSafeMemoryStore {
+  constructor() {
+    this.hits = new Map();
+    this.windowMs = 0;
+  }
+
+  init(options) {
+    this.windowMs = options.windowMs;
+  }
+
+  async increment(key) {
+    const now = Date.now();
+    let entry = this.hits.get(key);
+    if (!entry || entry.resetTime.getTime() <= now) {
+      entry = { totalHits: 0, resetTime: new Date(now + this.windowMs) };
+    }
+    entry.totalHits++;
+    this.hits.set(key, entry);
+    return { totalHits: entry.totalHits, resetTime: entry.resetTime };
+  }
+
+  async decrement(key) {
+    const entry = this.hits.get(key);
+    if (entry && entry.totalHits > 0) entry.totalHits--;
+  }
+
+  async resetKey(key) {
+    this.hits.delete(key);
+  }
+
+  async resetAll() {
+    this.hits.clear();
+  }
+}
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 200 }));
+app.use(rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  store: new WorkerSafeMemoryStore()
+}));
 app.use(express.json());
 
 app.use('/api/categories', require('./routes/category.routes'));
